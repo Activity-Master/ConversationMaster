@@ -22,7 +22,7 @@
     <description>FSDM-backed conversations between involved parties</description>
     <dependencies>
         <dependency>
-            <groupId>com.guicedee</groupId>
+            <groupId>guiced.net</groupId>
             <artifactId>graphql</artifactId>
         </dependency>
         <dependency>
@@ -30,7 +30,7 @@
             <artifactId>activity-master</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.guicedee.modules.services</groupId>
+            <groupId>guiced.net.services</groupId>
             <artifactId>testcontainers</artifactId>
             <scope>test</scope>
         </dependency>
