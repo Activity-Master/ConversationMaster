@@ -15,15 +15,18 @@ import static com.guicedee.activitymaster.fsdm.client.services.IActivityMasterSe
 /** Installs only FSDM taxonomy; conversation content is never imported at startup. */
 @SortedUpdate(sortOrder = 1175, taskCount = 1)
 public final class ConversationInstall implements ISystemUpdate {
-    @Override public Uni<Boolean> update(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise) {
+    @Override
+    public Uni<Boolean> update(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise) {
         ISystemsService<?> systems = IGuiceContext.get(ISystemsService.class);
         var extension = IGuiceContext.get(ConversationSystem.class);
         return systems.getActivityMaster(session, enterprise)
                 .chain(core -> systems.getSecurityIdentityToken(session, core)
-                        .chain(bootstrapToken -> IGuiceContext.get(com.guicedee.activitymaster.fsdm.plugins.PluginService.class)
+                        .chain(bootstrapToken -> IGuiceContext.get(
+                                        com.guicedee.activitymaster.fsdm.plugins.PluginService.class)
                                 .registerBuiltIn(session, core, bootstrapToken, extension)
                                 .chain(() -> extension.getSystem(session, enterprise))
-                                .chain(system -> install(session, system, bootstrapToken).replaceWith(true))));
+                                .chain(system ->
+                                        install(session, system, bootstrapToken).replaceWith(true))));
     }
 
     private Uni<Void> install(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID token) {
@@ -31,22 +34,77 @@ public final class ConversationInstall implements ISystemUpdate {
         IEventService<?> events = IGuiceContext.get(IEventService.class);
         IResourceItemService<?> resources = IGuiceContext.get(IResourceItemService.class);
         IClassificationService<?> classes = IGuiceContext.get(IClassificationService.class);
-        return arrangements.createArrangementType(session, "Conversation", system, token)
+        return arrangements
+                .createArrangementType(session, "Conversation", system, token)
                 .chain(() -> events.createEventType(session, "Conversation Message", system, token))
-                .chain(() -> resources.createType(session, "Conversation Message Body", "Private conversation text", system, token))
-                .chain(() -> role(session, classes, system, token, "ConversationType", EnterpriseClassificationDataConcepts.ArrangementXArrangementType))
-                .chain(() -> role(session, classes, system, token, "ConversationContext", EnterpriseClassificationDataConcepts.ArrangementXClassification))
-                .chain(() -> role(session, classes, system, token, "ConversationParticipant", EnterpriseClassificationDataConcepts.ArrangementXInvolvedParty))
-                .chain(() -> role(session, classes, system, token, "ConversationMessageType", EnterpriseClassificationDataConcepts.EventXEventType))
-                .chain(() -> role(session, classes, system, token, "ConversationMessage", EnterpriseClassificationDataConcepts.EventXArrangement))
-                .chain(() -> role(session, classes, system, token, "ConversationSender", EnterpriseClassificationDataConcepts.EventXInvolvedParty))
-                .chain(() -> role(session, classes, system, token, "ConversationBodyType", EnterpriseClassificationDataConcepts.ResourceItemXResourceItemType))
-                .chain(() -> role(session, classes, system, token, "ConversationMessageBody", EnterpriseClassificationDataConcepts.EventXResourceItem))
+                .chain(() -> resources.createType(
+                        session, "Conversation Message Body", "Private conversation text", system, token))
+                .chain(() -> role(
+                        session,
+                        classes,
+                        system,
+                        token,
+                        "ConversationType",
+                        EnterpriseClassificationDataConcepts.ArrangementXArrangementType))
+                .chain(() -> role(
+                        session,
+                        classes,
+                        system,
+                        token,
+                        "ConversationContext",
+                        EnterpriseClassificationDataConcepts.ArrangementXClassification))
+                .chain(() -> role(
+                        session,
+                        classes,
+                        system,
+                        token,
+                        "ConversationParticipant",
+                        EnterpriseClassificationDataConcepts.ArrangementXInvolvedParty))
+                .chain(() -> role(
+                        session,
+                        classes,
+                        system,
+                        token,
+                        "ConversationMessageType",
+                        EnterpriseClassificationDataConcepts.EventXEventType))
+                .chain(() -> role(
+                        session,
+                        classes,
+                        system,
+                        token,
+                        "ConversationMessage",
+                        EnterpriseClassificationDataConcepts.EventXArrangement))
+                .chain(() -> role(
+                        session,
+                        classes,
+                        system,
+                        token,
+                        "ConversationSender",
+                        EnterpriseClassificationDataConcepts.EventXInvolvedParty))
+                .chain(() -> role(
+                        session,
+                        classes,
+                        system,
+                        token,
+                        "ConversationBodyType",
+                        EnterpriseClassificationDataConcepts.ResourceItemXResourceItemType))
+                .chain(() -> role(
+                        session,
+                        classes,
+                        system,
+                        token,
+                        "ConversationMessageBody",
+                        EnterpriseClassificationDataConcepts.EventXResourceItem))
                 .replaceWithVoid();
     }
 
-    private Uni<?> role(Mutiny.StatelessSession session, IClassificationService<?> classes, ISystems<?, ?> system,
-                        UUID token, String name, EnterpriseClassificationDataConcepts concept) {
+    private Uni<?> role(
+            Mutiny.StatelessSession session,
+            IClassificationService<?> classes,
+            ISystems<?, ?> system,
+            UUID token,
+            String name,
+            EnterpriseClassificationDataConcepts concept) {
         return classes.create(session, name, name, concept, system, token);
     }
 }

@@ -9,7 +9,8 @@ public interface ConversationIdentityProvider {
     Uni<ConversationIdentity> current();
 
     final class Deny implements ConversationIdentityProvider {
-        @Override public Uni<ConversationIdentity> current() {
+        @Override
+        public Uni<ConversationIdentity> current() {
             return Uni.createFrom().failure(new SecurityException("Authenticated conversation identity required"));
         }
     }

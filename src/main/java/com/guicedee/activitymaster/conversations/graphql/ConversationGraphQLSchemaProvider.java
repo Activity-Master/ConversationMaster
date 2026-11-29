@@ -15,11 +15,21 @@ import java.util.UUID;
 import static com.guicedee.activitymaster.fsdm.graphql.ActivityMasterGraphQLAdapter.*;
 
 /** GraphQL operations use the same verified-identity API as Conversation REST. */
-public final class ConversationGraphQLSchemaProvider implements IGraphQLSchemaProvider<ConversationGraphQLSchemaProvider> {
+public final class ConversationGraphQLSchemaProvider
+        implements IGraphQLSchemaProvider<ConversationGraphQLSchemaProvider> {
     private final ConversationApi suppliedApi;
-    public ConversationGraphQLSchemaProvider() { suppliedApi = null; }
-    public ConversationGraphQLSchemaProvider(ConversationApi api) { suppliedApi = api; }
-    private ConversationApi api() { return suppliedApi == null ? IGuiceContext.get(ConversationApi.class) : suppliedApi; }
+
+    public ConversationGraphQLSchemaProvider() {
+        suppliedApi = null;
+    }
+
+    public ConversationGraphQLSchemaProvider(ConversationApi api) {
+        suppliedApi = api;
+    }
+
+    private ConversationApi api() {
+        return suppliedApi == null ? IGuiceContext.get(ConversationApi.class) : suppliedApi;
+    }
 
     private static final String SDL = """
         enum ConversationRealm { PERSONAL SOCIAL WORK }
@@ -41,24 +51,65 @@ public final class ConversationGraphQLSchemaProvider implements IGraphQLSchemaPr
         }
         """;
 
-    @Override public TypeDefinitionRegistry getTypeDefinitions() { return new SchemaParser().parse(SDL); }
-    @Override public RuntimeWiring.Builder configureWiring(RuntimeWiring.Builder builder) {
-        return builder.type("Query", q -> q
-                .dataFetcher("conversation", fetch("Conversation", e -> api().find(e.getArgument("enterprise"), id(e, "conversationId"))))
-                .dataFetcher("conversations", fetch("Conversation", e -> api().list(e.getArgument("enterprise"), e.getArgument("offset"), e.getArgument("limit"))))
-                .dataFetcher("conversationMessages", fetch("Conversation", e -> api().messages(e.getArgument("enterprise"), id(e, "conversationId"), e.getArgument("offset"), e.getArgument("limit")))))
-            .type("Mutation", m -> m
-                .dataFetcher("conversationCreate", fetch("Conversation", e -> {
-                    Map<String, Object> input = e.getArgument("input");
-                    return api().create(e.getArgument("enterprise"), new Create(ActivityScope.Realm.valueOf((String) input.get("realm")),
-                            UUID.fromString((String) input.get("ownerId")), ids(strings(input, "participants"))));
-                }))
-                .dataFetcher("conversationSend", fetch("Conversation", e -> {
-                    Map<String, Object> input = e.getArgument("input");
-                    return api().send(e.getArgument("enterprise"), id(e, "conversationId"), new Send((String) input.get("text")));
-                }))
-                .dataFetcher("conversationLeave", fetch("Conversation", e -> api().leave(e.getArgument("enterprise"), id(e, "conversationId")).replaceWith(true))));
+    @Override
+    public TypeDefinitionRegistry getTypeDefinitions() {
+        return new SchemaParser().parse(SDL);
     }
+
+    @Override
+    public RuntimeWiring.Builder configureWiring(RuntimeWiring.Builder builder) {
+        return builder.type(
+                        "Query",
+                        q -> q.dataFetcher(
+                                        "conversation",
+                                        fetch(
+                                                "Conversation",
+                                                e -> api().find(e.getArgument("enterprise"), id(e, "conversationId"))))
+                                .dataFetcher(
+                                        "conversations",
+                                        fetch(
+                                                "Conversation",
+                                                e -> api().list(
+                                                                e.getArgument("enterprise"),
+                                                                e.getArgument("offset"),
+                                                                e.getArgument("limit"))))
+                                .dataFetcher(
+                                        "conversationMessages",
+                                        fetch(
+                                                "Conversation",
+                                                e -> api().messages(
+                                                                e.getArgument("enterprise"),
+                                                                id(e, "conversationId"),
+                                                                e.getArgument("offset"),
+                                                                e.getArgument("limit")))))
+                .type(
+                        "Mutation",
+                        m -> m.dataFetcher("conversationCreate", fetch("Conversation", e -> {
+                                    Map<String, Object> input = e.getArgument("input");
+                                    return api().create(
+                                                    e.getArgument("enterprise"),
+                                                    new Create(
+                                                            ActivityScope.Realm.valueOf((String) input.get("realm")),
+                                                            UUID.fromString((String) input.get("ownerId")),
+                                                            ids(strings(input, "participants"))));
+                                }))
+                                .dataFetcher("conversationSend", fetch("Conversation", e -> {
+                                    Map<String, Object> input = e.getArgument("input");
+                                    return api().send(
+                                                    e.getArgument("enterprise"),
+                                                    id(e, "conversationId"),
+                                                    new Send((String) input.get("text")));
+                                }))
+                                .dataFetcher(
+                                        "conversationLeave",
+                                        fetch(
+                                                "Conversation",
+                                                e -> api().leave(e.getArgument("enterprise"), id(e, "conversationId"))
+                                                        .replaceWith(true))));
+    }
+
     @SuppressWarnings("unchecked")
-    private static List<String> strings(Map<String, Object> input, String key) { return (List<String>) input.get(key); }
+    private static List<String> strings(Map<String, Object> input, String key) {
+        return (List<String>) input.get(key);
+    }
 }
