@@ -55,7 +55,7 @@ never proof of the caller's identity or authority.
 ## GraphQL
 
 `ConversationGraphQLSchemaProvider` is registered through JPMS and
-`META-INF/services`. It contributes typed operations to the host's GuicedEE
+`META-INF/services`. It contributes typed operations to the host's Guiced
 GraphQL endpoint, normally `/graphql`, using the same `ConversationApi` as REST.
 Bind `ConversationIdentityProvider` to the verified HTTP caller. The adapter
 subscribes within the server's call scope so the API captures that identity
