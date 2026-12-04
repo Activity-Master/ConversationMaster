@@ -1,0 +1,78 @@
+{
+  "reflection": [
+    {
+      "type": "com.guicedee.activitymaster.conversations.ConversationApi",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.guicedee.activitymaster.conversations.ConversationIdentityProvider",
+            "com.guicedee.activitymaster.conversations.IConversationService"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.conversations.ConversationIdentityProvider$Deny",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.conversations.ConversationInstall",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.conversations.ConversationPluginInstall",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.conversations.ConversationService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "flags"
+        },
+        {
+          "name": "security"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.conversations.ConversationSystem",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.conversations.graphql.ConversationGraphQLSchemaProvider",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    }
+  ]
+}
